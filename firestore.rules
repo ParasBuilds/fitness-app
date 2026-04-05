@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() > 0 &&
+             data.email is string && isValidEmail(data.email) &&
+             (!('displayName' in data) || data.displayName is string) &&
+             (!('photoURL' in data) || data.photoURL is string) &&
+             (!('height' in data) || data.height is number && data.height > 0) &&
+             (!('weight' in data) || data.weight is number && data.weight > 0) &&
+             (!('dob' in data) || data.dob is string) &&
+             (!('activityLevel' in data) || data.activityLevel in ['sedentary', 'light', 'moderate', 'active', 'very_active']) &&
+             (!('goal' in data) || data.goal in ['Fat Loss', 'Muscle Gain', 'Balance']) &&
+             (!('maintenanceCalories' in data) || data.maintenanceCalories is number && data.maintenanceCalories > 0) &&
+             (!('subscription' in data) || data.subscription in ['free', 'premium', 'pro', 'diamond']) &&
+             (!('selectedPlan' in data) || data.selectedPlan is string) &&
+             (!('waterIntake' in data) || data.waterIntake is number && data.waterIntake >= 0) &&
+             (!('waterIntakeDate' in data) || data.waterIntakeDate is string) &&
+             (!('sleepLogs' in data) || data.sleepLogs is list) &&
+             (!('currentStreak' in data) || data.currentStreak is number && data.currentStreak >= 0) &&
+             (!('bestStreak' in data) || data.bestStreak is number && data.bestStreak >= 0) &&
+             (!('lastWorkoutDate' in data) || data.lastWorkoutDate is string) &&
+             (!('totalWorkouts' in data) || data.totalWorkouts is number && data.totalWorkouts >= 0) &&
+             (!('createdAt' in data) || data.createdAt is string) &&
+             (!('updatedAt' in data) || data.updatedAt is string);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && hasRequiredFields(['uid', 'email']) && isValidUser(request.resource.data) && uidUnchanged();
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && uidNotModified();
+      allow delete: if isOwner(userId);
+      
+      match /workoutHistory/{historyId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.keys().hasAll(['planName', 'duration', 'date', 'createdAt']);
+        allow update, delete: if isOwner(userId);
+      }
+    }
+  }
+}

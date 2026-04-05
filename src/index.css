@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #57f1db;
+  --color-secondary: #5de6ff;
+  --color-tertiary: #63f493;
+  --color-surface: #131314;
+  --color-surface-container: #201f20;
+  --color-surface-container-low: #1c1b1c;
+  --color-surface-container-highest: #353436;
+  --color-on-surface: #e5e2e3;
+  --color-on-surface-variant: #bacac5;
+  --color-background: #131314;
+  --color-on-primary: #003731;
+
+  --font-headline: 'Manrope', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-label: 'Inter', sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background: rgba(53, 52, 54, 0.4);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(87, 241, 219, 0.1);
+  }
+
+  .kinetic-gradient {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  }
+
+  .ambient-glow {
+    box-shadow: 0 4px 40px rgba(45, 212, 191, 0.08);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px rgba(87, 241, 219, 0.3);
+  }
+
+  .perspective-text {
+    text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+}

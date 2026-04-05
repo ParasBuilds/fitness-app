@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user profile data and fitness metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "height": { "type": "number", "description": "Height in cm" },
+        "weight": { "type": "number", "description": "Weight in kg" },
+        "dob": { "type": "string", "format": "date", "description": "Date of birth (YYYY-MM-DD)" },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "very_active"] },
+        "goal": { "type": "string", "enum": ["Fat Loss", "Muscle Gain", "Balance"] },
+        "maintenanceCalories": { "type": "number" },
+        "subscription": { "type": "string", "enum": ["free", "premium", "pro", "diamond"], "description": "User's subscription status" },
+        "selectedPlan": { "type": "string" },
+        "waterIntake": { "type": "number", "description": "Water intake in ml for the current day" },
+        "waterIntakeDate": { "type": "string", "format": "date", "description": "Date of the current water intake" },
+        "sleepLogs": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "hours": { "type": "number" }
+            }
+          } 
+        },
+        "currentStreak": { "type": "number", "description": "Current workout streak in days" },
+        "bestStreak": { "type": "number", "description": "Best workout streak in days" },
+        "lastWorkoutDate": { "type": "string", "format": "date", "description": "Date of the last completed workout" },
+        "totalWorkouts": { "type": "number", "description": "Total number of completed workouts" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "WorkoutSession": {
+      "title": "Workout Session",
+      "description": "A completed workout session saved to the user's history.",
+      "type": "object",
+      "properties": {
+        "planName": { "type": "string" },
+        "duration": { "type": "number", "description": "Duration in seconds" },
+        "exercises": { "type": "array", "items": { "type": "object" } },
+        "completedSets": { "type": "object" },
+        "date": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planName", "duration", "date"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles collection"
+    },
+    "users/{userId}/workoutHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/WorkoutSession" },
+      "description": "User's completed workout sessions"
+    }
+  }
+}
